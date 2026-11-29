@@ -1,9 +1,31 @@
 title: Down to Timing
 published: false
 order: 3
+summary: "A puzzle platformer made for GMTK Game Jam 2026 (theme: Countdown) in
+  which players cannot see and rely on time-based movement."
+cover: /src/assets/media/godotwindowsopttools64felwyi78ca.gif
 category: game-jam
 status: In progress
+role: Solo
+studio: Devils Nebula Studio
+teamSize: "1"
+genre: Platformer
+startDate: 23/07/2026
+endDate: 26/07/2026
 engine: Godot
-tools: [GDScript]
-summary: "A puzzle platformer made for GMTK Game Jam 2026 (theme: Countdown) in which players cannot see and rely on time-based movement."
-sections: []
+tools:
+  - GDScript
+platforms:
+  - Web
+  - PC
+  - Android
+links:
+  - label: itch.io page
+    url: https://benbevan.itch.io/down-to-timing
+playable:
+  heading: Play Down to Timing!
+  embed: <iframe frameborder="0"
+    src="https://itch.io/embed-upload/18538929?color=b10585" allowfullscreen=""
+    width="1280" height="740"><a
+    href="https://benbevan.itch.io/down-to-timing">Play Down to Timing on
+    itch.io</a></iframe>
