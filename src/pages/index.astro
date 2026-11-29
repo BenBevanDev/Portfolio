@@ -6,7 +6,7 @@ import { getProjects, getCategories, refId } from '../lib/content';
 
 const projects = await getProjects();
 const categories = await getCategories();
-const ids = settings.featuredProjects.map(refId);
+const ids = (settings.featuredProjects ?? []).map(refId);
 const featured = (ids.length ? ids.map((id) => projects.find((p) => p.id === id)).filter((p) => p !== undefined) : projects).slice(0, 4);
 const facts = ([['Focus', settings.focus], ['Engines', settings.engines], ['Currently', settings.currently]] as [string, string][]).filter(([, v]) => v);
 ---

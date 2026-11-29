@@ -16,7 +16,7 @@ const contact = [
   ['LinkedIn', settings.linkedin],
   ['GitHub', settings.github],
   ['itch.io', settings.itch],
-  ...settings.links.map((l: { label: string; url: string }) => [l.label, l.url]),
+  ...(settings.links ?? []).map((l: { label: string; url: string }) => [l.label, l.url]),
 ].filter(([, href]) => href) as [string, string][];
 ---
 <!doctype html>
