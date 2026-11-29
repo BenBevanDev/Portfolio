@@ -1,0 +1,100 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import settings from '../content/settings/site.json';
+import { getDevlogs } from '../lib/content';
+
+interface Props { title?: string; description?: string; image?: string }
+const { title, description = settings.intro, image } = Astro.props;
+const fullTitle = title ? `${title} | Ben Bevan` : `Ben Bevan | ${settings.title}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(image, Astro.site) : undefined;
+const path = Astro.url.pathname;
+const hasLogs = (await getDevlogs()).length > 0;
+const contact = [
+  ['Email', settings.email && `mailto:${settings.email}`],
+  ['LinkedIn', settings.linkedin],
+  ['GitHub', settings.github],
+  ['itch.io', settings.itch],
+  ...settings.links.map((l: { label: string; url: string }) => [l.label, l.url]),
+].filter(([, href]) => href) as [string, string][];
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ben Bevan" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href="/">Ben Bevan</a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/projects/" aria-current={path.startsWith('/projects') ? 'page' : undefined}>Projects</a></li>
+            {hasLogs && <li><a href="/devlogs/" aria-current={path.startsWith('/devlogs') ? 'page' : undefined}>Dev logs</a></li>}
+            <li><a href="/cv/" aria-current={path.startsWith('/cv') ? 'page' : undefined}>CV</a></li>
+            {settings.email && <li><a href={`mailto:${settings.email}`}>Contact</a></li>}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site">
+      <div class="wrap foot">
+        <p class="mono">Ben Bevan, game designer and developer</p>
+        {contact.length > 0 && (
+          <ul>{contact.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+        )}
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --black: #000; --ink: #fff; --muted: #9aa4af; --rule: #262c33; --raised: #0e1115;
+    --blue: #00a8f3; --cyan: #00fafa;
+    --pad: clamp(1.25rem, 4vw, 3rem); --max: 76rem;
+    --sans: 'Schibsted Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: dark; background: var(--black); }
+  body { margin: 0; background: var(--black); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); text-underline-offset: 0.2em; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  ::selection { background: var(--blue); color: #000; }
+  img { display: block; max-width: 100%; height: auto; }
+  h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
+  .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
+  .mono { font: 400 0.8125rem/1.5 var(--mono); color: var(--muted); }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: var(--pad); top: 0.5rem; z-index: 10; background: #000; padding: 0.5rem 0.75rem; }
+  header.site { border-bottom: 1px solid var(--rule); }
+  header.site .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.1rem; }
+  .brand { color: var(--ink); font-weight: 650; text-decoration: none; }
+  header.site ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
+  header.site nav a { color: var(--muted); text-decoration: none; }
+  header.site nav a:hover, header.site nav a[aria-current] { color: var(--ink); }
+  main { min-height: 62vh; }
+  footer.site { border-top: 1px solid var(--rule); margin-top: 7rem; padding-block: 2.5rem 3rem; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; }
+  .foot p { margin: 0; }
+  .foot ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>

@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import { img, categoryOf, type Project, type Category } from '../lib/content';
+interface Props { project: Project; categories: Category[]; slot?: number }
+const { project, categories, slot = 0 } = Astro.props;
+const d = project.data;
+const cover = img(d.cover);
+const cat = categoryOf(project, categories);
+---
+<article class="card" data-card data-category={cat?.id ?? ''} data-slot={slot % 4}>
+  <div class="media">
+    {cover
+      ? <Image src={cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 50vw, 100vw" loading="lazy" />
+      : <div class="ph" role="img" aria-label="No cover image yet"><span class="mono">No cover image yet</span></div>}
+  </div>
+  <div class="meta mono">
+    <span>{cat?.data.name ?? 'Uncategorised'}</span>
+    {d.status && <span>{d.status}</span>}
+  </div>
+  <h3><a href={`/projects/${project.id}/`}>{d.title}</a></h3>
+  {d.role && <p class="role"><span class="mono">Role</span> {d.role}</p>}
+  {d.summary && <p class="sum">{d.summary}</p>}
+  {d.tools.length > 0 && <p class="mono">{d.tools.join(', ')}</p>}
+  {!d.published && <p class="draft mono">Draft: only visible in the dev server</p>}
+</article>
+
+<style>
+  .card { position: relative; border-top: 1px solid var(--rule); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .card[hidden] { display: none; }
+  .media { aspect-ratio: 16 / 10; background: var(--raised); overflow: hidden; margin-bottom: 0.5rem; }
+  .media img { width: 100%; height: 100%; object-fit: cover; }
+  .ph { height: 100%; display: grid; place-items: center; background: repeating-linear-gradient(135deg, var(--raised) 0 10px, #000 10px 11px); }
+  .meta { display: flex; justify-content: space-between; gap: 1rem; }
+  h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  .card:hover h3 a, .card:focus-within h3 a { color: var(--blue); }
+  .role { margin: 0; color: var(--ink); } .role .mono { margin-right: 0.5rem; }
+  .sum { margin: 0; color: var(--muted); max-width: 52ch; }
+  .card p.mono { margin: 0; }
+  .draft { color: var(--cyan); }
+</style>

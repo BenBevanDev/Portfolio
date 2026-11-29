@@ -1,0 +1,15 @@
+title: Artefacts Unearthed VR
+published: false
+order: 5
+category: studio
+status: Paused
+role: Lead Game Designer
+studio: Wee Tattie Studios
+engine: Unreal Engine 5
+platforms: [Meta Quest 2]
+genre: Cosy archaeology and job simulation
+summary: "A VR archaeology experience set in a fictional Scottish castle ruin, made by a multidisciplinary team at Wee Tattie Studios. The project was paused as development priorities shifted."
+sections:
+  - type: contribution
+    heading: What I did
+    body: "<p>I prototyped gameplay features, designed levels, maintained the design documentation and supported sprint planning.</p>"

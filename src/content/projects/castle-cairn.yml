@@ -1,0 +1,13 @@
+title: Castle Cairn
+published: false
+order: 4
+category: studio
+role: Game Director
+studio: Wee Tattie Studios
+engine: Unreal Engine 5
+genre: Narrative psychological puzzle horror
+summary: "A narrative psychological puzzle horror game. This was a collaborative studio project at Wee Tattie Studios; the work described here is my own contribution."
+sections:
+  - type: contribution
+    heading: What I did
+    body: "<p>I took over game direction during a challenging stage of development. I defined the direction, tone and player experience, maintained the game design documentation, established priorities and worked with the producers on development milestones. I later handed the project over to another Game Director.</p>"

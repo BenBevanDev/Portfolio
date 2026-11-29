@@ -1,0 +1,112 @@
+{
+  "summary": "Game Designer with experience leading small teams and taking projects from concept through playable demos. Specialising in systems design, rapid prototyping, and creating distinctive player experiences through tactile and innovative mechanics. Strong technical background enables effective collaboration between design and programming.",
+  "pdf": "/documents/Ben-Bevan-CV.pdf",
+  "experience": [
+    {
+      "title": "Game Director",
+      "organisation": "Wee Tattie Studios",
+      "dates": "2026 – Present",
+      "description": "Directed the development of Castle Cairn through the production of its playable demo, before moving into leadership of Wild Wonderlands. Responsible for defining and maintaining the game's direction, gameplay, and player experience while acting as the sole game designer and supporting programming within a small, collaborative team. Created and presented publisher pitch decks, communicating the game's vision, market positioning, and development roadmap to external partners."
+    },
+    {
+      "title": "Lead Game Designer",
+      "organisation": "Wee Tattie Studios",
+      "dates": "2024 – 2026",
+      "description": "Led design on Artefacts Unearthed VR, an Unreal Engine 5 project later paused following a shift in studio focus. Produced and maintained comprehensive design documentation, including the Game Design Document, ensuring clarity and alignment across disciplines. Continued in a design leadership role on Castle Cairn, shaping and documenting the creative vision, chairing design meetings, collaborating with designers and producers, and contributing final design approval on key gameplay decisions."
+    },
+    {
+      "title": "Cyber Security Research Engineer",
+      "organisation": "Wales Cyber Innovation Hub",
+      "dates": "2023 – 2024",
+      "description": "Conducted research into real-world cyber-attacks to inform security-focused project development. Built an interactive WebXR/A-Frame demo featuring a 3D data visualisation, developed a real-time communication tool between Unreal Engine and smart devices, and created a digital twin smart house prototype, presenting progress to stakeholders to secure further funding."
+    }
+  ],
+  "education": [
+    {
+      "title": "BSc Computer Science (2:1)",
+      "institution": "Cardiff University",
+      "dates": "2021 – 2024",
+      "description": "Developed strong foundations in software development, web technologies and Python, including software development, programming, and technical project management. Led a second-year data analysis group project exploring misinformation on Twitter, and in my final year designed a water contamination simulation tool in Unreal Engine, combining research and project management skills."
+    },
+    {
+      "title": "GCSE and A Level",
+      "institution": "St Julian’s Highschool",
+      "dates": "2014 – 2021",
+      "description": "A Levels in Computer Science, Welsh Baccalaureate, Physics and Mathematics, alongside 11 GCSEs/BTECs including Maths and English."
+    }
+  ],
+  "skills": [
+    {
+      "group": "Game development",
+      "items": [
+        "Systems Design",
+        "Game Design",
+        "Rapid Prototyping",
+        "Level Design",
+        "Player Onboarding Design",
+        "Balancing & Iteration",
+        "GDD Authoring",
+        "Leadership & Communication"
+      ]
+    },
+    {
+      "group": "Engines and languages",
+      "items": [
+        "Godot 4 (GDScript)",
+        "Unreal Engine 5 (Blueprints)"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Down to Timing",
+      "status": "In progress",
+      "tags": [
+        "Platformer",
+        "Accessibility",
+        "Mobile",
+        "Godot",
+        "Pixel Art"
+      ],
+      "url": "",
+      "description": "As part of the GMTK Game Jam 2026 based on the theme “Countdown”, created an arcade style puzzle platformer where players cannot see, relying on time-based movement."
+    },
+    {
+      "title": "Planet Looper",
+      "status": "Coming to Playstore",
+      "tags": [
+        "Arcade",
+        "One-button",
+        "Mobile",
+        "Godot",
+        "Pixel Art"
+      ],
+      "url": "",
+      "description": "As part of the GMTK Game Jam 2025 based on the theme “Loop”, created a pixel art 2D arcade style one-button game made in under 96 hours using Godot 4. Achieving over 3000 plays and over 350 player comments."
+    },
+    {
+      "title": "Swinghammer",
+      "status": "Demo",
+      "tags": [
+        "Physics Based",
+        "Browser",
+        "Godot",
+        "Pixel Art"
+      ],
+      "url": "",
+      "description": "Built a physics-based pixel art blacksmithing simulation demo in Godot, focusing on tactile interactions and responsive controls. Achieved over 650 plays on itch."
+    },
+    {
+      "title": "CleverCopter",
+      "status": "Prototype",
+      "tags": [
+        "Puzzle",
+        "Windows",
+        "Godot",
+        "3D"
+      ],
+      "url": "",
+      "description": "Rapidly prototyped a 3D drone-based puzzle game, in Godot, taking inspiration from hacking and drone-control mechanics found in games such as Watch Dogs."
+    }
+  ]
+}

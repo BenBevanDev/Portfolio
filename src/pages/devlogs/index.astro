@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getDevlogs, getProjects, fmtDate, refId, type Devlog } from '../../lib/content';
+const logs = await getDevlogs();
+const projects = await getProjects();
+const projectOf = (l: Devlog) => projects.find((p) => p.id === refId(l.data.project))?.data.title;
+---
+<Base title="Development logs" description="Development updates, each linked to the project it belongs to.">
+  <div class="wrap page">
+    <h1>Development logs</h1>
+    {logs.length ? (
+      <ol>
+        {logs.map((l) => (
+          <li>
+            <time class="mono" datetime={l.data.date.toISOString()}>{fmtDate(l.data.date)}</time>
+            <div>
+              <h2><a href={`/devlogs/${l.id}/`}>{l.data.title}</a></h2>
+              {projectOf(l) && <p class="mono">{projectOf(l)}</p>}
+              {l.data.excerpt && <p class="ex">{l.data.excerpt}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : <p class="mono">No development logs yet.</p>}
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: clamp(2.5rem, 6vw, 5rem) 0; }
+  h1 { font-size: clamp(2.5rem, 7vw, 5rem); letter-spacing: -0.03em; margin-bottom: 3rem; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem 2rem; padding-block: 1.5rem; border-top: 1px solid var(--rule); }
+  h2 { font-size: 1.5rem; } h2 a { color: var(--ink); text-decoration: none; } h2 a:hover { color: var(--blue); }
+  li p { margin: 0.35rem 0 0; } .ex { color: var(--muted); max-width: 56ch; }
+  @media (max-width: 40rem) { li { grid-template-columns: 1fr; } }
+</style>

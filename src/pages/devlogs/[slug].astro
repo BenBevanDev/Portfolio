@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getDevlogs, getProjects, fmtDate, refId, img } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getDevlogs()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const project = (await getProjects()).find((p) => p.id === refId(d.project));
+---
+<Base title={d.title} description={d.excerpt || d.title}>
+  <article class="wrap log">
+    <header>
+      <p class="mono"><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time></p>
+      <h1>{d.title}</h1>
+      {project && <p class="mono">Project: <a href={`/projects/${project.id}/`}>{project.data.title}</a></p>}
+      {d.excerpt && <p class="lede">{d.excerpt}</p>}
+      {!d.published && <p class="mono draft">Draft: only visible in the dev server.</p>}
+    </header>
+    <div class="prose"><Content /></div>
+    {d.images.length > 0 && (
+      <div class="gallery">
+        {d.images.map((g) => { const m = img(g.src); return m && <figure><Image src={m} alt={g.alt} widths={[480, 900]} sizes="(min-width: 60rem) 40vw, 100vw" loading="lazy" />{g.caption && <figcaption class="mono">{g.caption}</figcaption>}</figure>; })}
+      </div>
+    )}
+    {d.tags.length > 0 && <p class="mono tags">Tags: {d.tags.join(', ')}</p>}
+  </article>
+</Base>
+
+<style>
+  .log { padding-block: clamp(2.5rem, 6vw, 5rem) 0; max-width: 52rem; }
+  header p { margin: 0 0 0.5rem; }
+  h1 { font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -0.03em; margin: 0.5rem 0 1rem; }
+  .lede { font-size: 1.25rem; line-height: 1.5; margin-top: 1.25rem; }
+  .draft { color: var(--cyan); }
+  .prose { margin-top: 2.5rem; max-width: 62ch; } .prose :global(h2) { font-size: 1.5rem; margin: 2rem 0 0.75rem; } .prose :global(p) { margin: 0 0 1em; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem 1rem; margin-top: 2.5rem; }
+  figure { margin: 0; } figcaption { margin-top: 0.5rem; } .tags { margin-top: 2.5rem; }
+</style>

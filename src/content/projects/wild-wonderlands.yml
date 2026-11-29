@@ -1,0 +1,13 @@
+title: Wild Wonderlands
+published: false
+order: 1
+category: studio
+status: In development
+role: "Game Director (currently the sole designer, also supporting programming)"
+studio: Wee Tattie Studios
+engine: Godot 4
+summary: "A Scottish folklore-inspired exploration game in development at Wee Tattie Studios. It has not been released."
+sections:
+  - type: contribution
+    heading: What I did
+    body: "<p>During pre-production I created the initial concept documentation, the high-level game design documentation and implementation prototype specifications. I direct the game, currently as its sole designer, and I also support programming.</p>"

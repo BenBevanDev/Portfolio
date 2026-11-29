@@ -1,0 +1,129 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getProjects, getCategories, getDevlogs, categoryOf, img, parseItchEmbed, parseVideo, refId, fmtDate } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const d = project.data;
+const cat = categoryOf(project, await getCategories());
+const cover = img(d.cover);
+const og = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
+const play = parseItchEmbed(d.playable.embed);
+const rows = ([
+  ['Role', d.role], ['Type', cat?.data.name], ['Status', d.status], ['Studio or team', d.studio], ['Team size', d.teamSize],
+  ['Genre', d.genre], ['Started', d.startDate], ['Ended', d.endDate], ['Engine', d.engine],
+  ['Tools', d.tools.join(', ')], ['Platforms', d.platforms.join(', ')],
+] as [string, string | undefined][]).filter(([, v]) => v);
+const links = d.links.filter((l) => l.url);
+const logs = (await getDevlogs()).filter((l) => refId(l.data.project) === project.id);
+---
+<Base title={d.title} description={d.summary} image={og}>
+  <article class="wrap case">
+    <header>
+      <p class="mono">{cat?.data.name}</p>
+      <h1>{d.title}</h1>
+      {d.summary && <p class="lede">{d.summary}</p>}
+      {!d.published && <p class="mono draft">Draft: this page is only visible in the dev server.</p>}
+    </header>
+    <div class="layout">
+      <aside aria-label="Project details">
+        <dl>{rows.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}</dl>
+        {links.length > 0 && <ul class="links">{links.map((l) => <li><a href={l.url}>{l.label || l.url}</a></li>)}</ul>}
+      </aside>
+      <div class="body">
+        <figure class="hero">
+          {cover
+            ? <Image src={cover} alt={d.coverAlt} widths={[640, 1000, 1400]} sizes="(min-width: 60rem) 60vw, 100vw" loading="eager" />
+            : <div class="ph" role="img" aria-label="No cover image yet"><span class="mono">No cover image yet</span></div>}
+        </figure>
+
+        {play && (
+          <section class="sec" aria-labelledby="play-h">
+            <h2 id="play-h">{d.playable.heading || 'Play in your browser'}</h2>
+            {d.playable.description && <p>{d.playable.description}</p>}
+            <div class="player" data-player data-src={play.src} data-title={d.playable.heading || `${d.title}, playable build`} style={`--w:${play.width};--h:${play.height};--max:${play.width}px`}>
+              <button type="button">Load playable build</button>
+            </div>
+          </section>
+        )}
+
+        {d.sections.map((s) => {
+          if (s.type === 'text' || s.type === 'contribution') {
+            return (
+              <section class={`sec ${s.type}`}>
+                {s.heading && <h2>{s.heading}</h2>}
+                <div class="prose" set:html={s.body} />
+              </section>
+            );
+          }
+          if (s.type === 'image') {
+            const m = img(s.image);
+            return m && <figure class="sec"><Image src={m} alt={s.alt} widths={[640, 1000, 1400]} sizes="(min-width: 60rem) 60vw, 100vw" loading="lazy" />{s.caption && <figcaption class="mono">{s.caption}</figcaption>}</figure>;
+          }
+          if (s.type === 'gallery') {
+            return (
+              <div class="sec gallery">
+                {s.images.map((g) => { const m = img(g.src); return m && <figure><Image src={m} alt={g.alt} widths={[400, 800]} sizes="(min-width: 60rem) 30vw, 100vw" loading="lazy" />{g.caption && <figcaption class="mono">{g.caption}</figcaption>}</figure>; })}
+              </div>
+            );
+          }
+          const v = parseVideo(s.url);
+          return v && <figure class="sec video"><iframe src={v} title={s.caption || 'Video'} loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>{s.caption && <figcaption class="mono">{s.caption}</figcaption>}</figure>;
+        })}
+
+        {logs.length > 0 && (
+          <section class="sec logs" aria-labelledby="logs-h">
+            <h2 id="logs-h">Development logs</h2>
+            <ul>{logs.map((l) => <li><span class="mono">{fmtDate(l.data.date)}</span><a href={`/devlogs/${l.id}/`}>{l.data.title}</a></li>)}</ul>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-player]').forEach((el) => {
+    el.querySelector('button')?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = el.dataset.src ?? '';
+      f.title = el.dataset.title ?? 'Playable build';
+      f.allowFullscreen = true;
+      f.setAttribute('allow', 'fullscreen; autoplay; gamepad');
+      el.replaceChildren(f);
+      f.focus();
+    });
+  });
+</script>
+
+<style>
+  .case { padding-block: clamp(2.5rem, 6vw, 5rem) 0; }
+  header { margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  header p { margin: 0; }
+  h1 { font-size: clamp(2.75rem, 8vw, 6rem); font-weight: 700; letter-spacing: -0.035em; line-height: 0.98; margin: 0.5rem 0 1.25rem; }
+  .lede { font-size: clamp(1.125rem, 2vw, 1.4rem); max-width: 44rem; line-height: 1.5; }
+  .draft { color: var(--cyan); margin-top: 1rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  aside { position: sticky; top: 1.5rem; }
+  dl { margin: 0; } dl div { padding-block: 0.65rem; border-top: 1px solid var(--rule); } dt { margin-bottom: 0.15rem; } dd { margin: 0; }
+  .links { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 0.4rem; }
+  .hero { margin: 0; } .hero img, .ph { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .ph { display: grid; place-items: center; background: repeating-linear-gradient(135deg, var(--raised) 0 10px, #000 10px 11px); }
+  .sec { margin: 3.5rem 0 0; }
+  h2 { font-size: clamp(1.5rem, 3vw, 2.125rem); margin-bottom: 1rem; }
+  .prose { max-width: 62ch; } .prose :global(p) { margin: 0 0 1em; } .prose :global(ul), .prose :global(ol) { padding-left: 1.25rem; }
+  .contribution { border-left: 3px solid var(--blue); padding-left: clamp(1rem, 2.5vw, 1.75rem); }
+  figure { margin: 0; } figcaption { margin-top: 0.5rem; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 1rem; }
+  .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .player { width: 100%; max-width: var(--max); aspect-ratio: var(--w) / var(--h); background: var(--raised); border: 1px solid var(--rule); display: grid; place-items: center; }
+  .player button { font: inherit; font-weight: 600; color: #000; background: var(--blue); border: 0; padding: 0.75rem 1.25rem; cursor: pointer; }
+  .player button:hover { background: var(--ink); }
+  .player :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .logs ul { list-style: none; padding: 0; margin: 0; }
+  .logs li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: 0.7rem; border-top: 1px solid var(--rule); }
+  @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } aside { position: static; order: 2; } }
+</style>

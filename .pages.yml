@@ -1,0 +1,210 @@
+media:
+  - name: images
+    label: Images
+    input: src/assets/media
+    output: /src/assets/media
+    extensions: [jpg, jpeg, png, webp, gif, avif]
+    rename: safe
+  - name: documents
+    label: Documents
+    input: public/documents
+    output: /documents
+    categories: [document]
+
+content:
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    format: yaml
+    filename: "{primary}.yml"
+    view:
+      primary: title
+      fields: [category, status, published]
+      sort: [title]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: published, label: Published, type: boolean, default: false, description: "Off = draft. Drafts never appear on the live site." }
+      - { name: order, label: Sort order, type: number, description: "Lower numbers appear first. Optional." }
+      - { name: summary, label: Short description, type: text, description: "One or two sentences shown on project cards and in link previews." }
+      - { name: cover, label: Cover image, type: image, options: { media: images, path: covers } }
+      - { name: coverAlt, label: Cover image description, type: string, description: "Describe the image for people using screen readers." }
+      - name: category
+        label: Project type
+        type: reference
+        options: { collection: categories, search: name, label: "{name}", value: "{path}" }
+      - { name: status, label: Status, type: select, options: { values: ["", In development, In progress, Prototype, Released, Completed, Paused] } }
+      - { name: role, label: My role, type: string }
+      - { name: studio, label: Studio or team, type: string }
+      - { name: teamSize, label: Team size, type: string }
+      - { name: genre, label: Genre, type: string }
+      - { name: startDate, label: Started, type: string, description: "Free text, for example 2024 or March 2024." }
+      - { name: endDate, label: Ended, type: string }
+      - { name: engine, label: Engine, type: string }
+      - { name: tools, label: Tools and languages, type: string, list: true }
+      - { name: platforms, label: Platforms, type: string, list: true }
+      - name: links
+        label: Project links
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string, description: "For example: itch.io page, GitHub, Steam." }
+          - { name: url, label: URL, type: string }
+      - name: playable
+        label: Playable build (itch.io)
+        type: object
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: description, label: Description, type: text }
+          - { name: embed, label: itch.io embed code or embed URL, type: text, description: "Paste the iframe code from itch.io's Embed game dialog, or just its src URL. Only itch.io addresses are accepted. Leave empty for no playable build." }
+      - name: sections
+        label: Case study sections
+        type: block
+        list: true
+        blockKey: type
+        description: "Add, remove and drag to reorder. Each section is one block on the page."
+        blocks:
+          - name: text
+            label: Text section
+            fields:
+              - { name: heading, label: Heading, type: string }
+              - { name: body, label: Text, type: rich-text, options: { format: html, switcher: false, media: false } }
+          - name: contribution
+            label: My contribution
+            fields:
+              - { name: heading, label: Heading, type: string, default: What I did }
+              - { name: body, label: Text, type: rich-text, options: { format: html, switcher: false, media: false } }
+          - name: image
+            label: Image
+            fields:
+              - { name: image, label: Image, type: image, options: { media: images, path: projects } }
+              - { name: alt, label: Image description, type: string }
+              - { name: caption, label: Caption, type: string }
+          - name: gallery
+            label: Image gallery
+            fields:
+              - name: images
+                label: Images
+                type: object
+                list: true
+                fields:
+                  - { name: src, label: Image, type: image, options: { media: images, path: projects } }
+                  - { name: alt, label: Image description, type: string }
+                  - { name: caption, label: Caption, type: string }
+          - name: video
+            label: Video
+            fields:
+              - { name: url, label: YouTube or Vimeo URL, type: string }
+              - { name: caption, label: Caption, type: string }
+
+  - name: devlogs
+    label: Development logs
+    type: collection
+    path: src/content/devlogs
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [project, date, published]
+      sort: [date]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: published, label: Published, type: boolean, default: false }
+      - { name: date, label: Publication date, type: date, required: true }
+      - name: project
+        label: Project
+        type: reference
+        options: { collection: projects, search: title, label: "{title}", value: "{path}" }
+      - { name: excerpt, label: Short introduction, type: text }
+      - { name: tags, label: Tags, type: string, list: true }
+      - name: images
+        label: Images
+        type: object
+        list: true
+        fields:
+          - { name: src, label: Image, type: image, options: { media: images, path: devlogs } }
+          - { name: alt, label: Image description, type: string }
+          - { name: caption, label: Caption, type: string }
+      - { name: body, label: Content, type: rich-text, options: { format: markdown, switcher: false, media: false } }
+
+  - name: categories
+    label: Project types
+    type: collection
+    path: src/content/categories
+    format: json
+    filename: "{primary}.json"
+    view: { primary: name, sort: [order] }
+    fields:
+      - { name: name, label: Name, type: string, required: true, description: "Shown as a filter on the Projects page." }
+      - { name: order, label: Sort order, type: number }
+
+  - name: settings
+    label: Website settings
+    type: file
+    path: src/content/settings/site.json
+    format: json
+    fields:
+      - { name: title, label: Role line, type: string }
+      - { name: intro, label: Homepage introduction, type: text }
+      - { name: focus, label: Focus, type: string }
+      - { name: engines, label: Engines, type: string }
+      - { name: currently, label: Currently, type: string }
+      - { name: email, label: Email address, type: string }
+      - { name: linkedin, label: LinkedIn URL, type: string, description: "Leave empty to hide." }
+      - { name: github, label: GitHub URL, type: string, description: "Leave empty to hide." }
+      - { name: itch, label: itch.io URL, type: string, description: "Leave empty to hide." }
+      - name: links
+        label: Other profiles
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string }
+          - { name: url, label: URL, type: string }
+      - name: featuredProjects
+        label: Featured projects (homepage)
+        type: reference
+        options: { collection: projects, multiple: true, search: title, label: "{title}", value: "{path}" }
+
+  - name: cv
+    label: CV
+    type: file
+    path: src/content/settings/cv.json
+    format: json
+    fields:
+      - { name: summary, label: Professional introduction, type: text }
+      - { name: pdf, label: CV PDF, type: file, description: "Upload the latest PDF, then select it here. The Download button on the CV page uses it.", options: { media: documents, extensions: [pdf], rename: false } }
+      - name: experience
+        label: Experience
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Job title, type: string }
+          - { name: organisation, label: Employer or organisation, type: string }
+          - { name: dates, label: Dates, type: string, description: "For example 2024 - 2026." }
+          - { name: description, label: Responsibilities and achievements, type: text }
+      - name: education
+        label: Education
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Qualification, type: string }
+          - { name: institution, label: Institution, type: string }
+          - { name: dates, label: Dates, type: string }
+          - { name: description, label: Description, type: text }
+      - name: skills
+        label: Skills
+        type: object
+        list: true
+        fields:
+          - { name: group, label: Group, type: string }
+          - { name: items, label: Skills, type: string, list: true }
+      - name: projects
+        label: Relevant projects
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: status, label: Status, type: string }
+          - { name: tags, label: Tags, type: string, list: true }
+          - { name: url, label: Link (optional), type: string }
+          - { name: description, label: Description, type: text }

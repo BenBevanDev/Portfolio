@@ -1,16 +1,53 @@
 ---
----
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import settings from '../content/settings/site.json';
+import { getProjects, getCategories, refId } from '../lib/content';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const projects = await getProjects();
+const categories = await getCategories();
+const ids = settings.featuredProjects.map(refId);
+const featured = (ids.length ? ids.map((id) => projects.find((p) => p.id === id)).filter((p) => p !== undefined) : projects).slice(0, 4);
+const facts = ([['Focus', settings.focus], ['Engines', settings.engines], ['Currently', settings.currently]] as [string, string][]).filter(([, v]) => v);
+---
+<Base>
+  <section class="hero wrap">
+    <h1>Ben Bevan</h1>
+    <p class="line">{settings.title}</p>
+    <div class="cols">
+      <p class="intro">{settings.intro}</p>
+      {facts.length > 0 && <dl>{facts.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}</dl>}
+    </div>
+    <p class="actions">
+      <a href="/projects/">See the projects</a>
+      {settings.email && <a href={`mailto:${settings.email}`}>Email me</a>}
+    </p>
+  </section>
+
+  <section class="wrap feat" aria-labelledby="feat-h">
+    <div class="head"><h2 id="feat-h">Projects</h2><a href="/projects/">All projects</a></div>
+    {featured.length
+      ? <div class="grid">{featured.map((p, i) => <ProjectCard project={p!} categories={categories} slot={i} />)}</div>
+      : <p class="mono">Projects are coming soon.</p>}
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(3rem, 9vw, 7rem) clamp(3rem, 6vw, 5rem); }
+  h1 { font-size: clamp(3.5rem, 12vw, 9rem); font-weight: 700; letter-spacing: -0.04em; line-height: 0.92; }
+  .line { margin: 1rem 0 0; font-size: clamp(1.25rem, 2.4vw, 1.75rem); color: var(--blue); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 8vw, 7rem); margin-top: clamp(2.5rem, 6vw, 4.5rem); align-items: start; }
+  .intro { margin: 0; font-size: clamp(1.125rem, 1.8vw, 1.375rem); line-height: 1.5; max-width: 38rem; }
+  dl { margin: 0; } dl div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding-block: 0.7rem; border-top: 1px solid var(--rule); }
+  dd { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 2.5rem 0 0; font-weight: 600; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem; }
+  .head h2 { font-size: 1.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3rem 2rem; }
+  .grid :global([data-slot='0']) { grid-column: span 7; } .grid :global([data-slot='1']) { grid-column: span 5; }
+  .grid :global([data-slot='2']) { grid-column: span 5; } .grid :global([data-slot='3']) { grid-column: span 7; }
+  @media (max-width: 52rem) {
+    .cols { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; } .grid :global([data-card]) { grid-column: 1 / -1 !important; }
+  }
+</style>

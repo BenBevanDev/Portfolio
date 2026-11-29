@@ -1,0 +1,10 @@
+title: One Touch Puck
+published: false
+order: 2
+category: commissioned
+tools: [C#, Unity modding, Harmony, ILSpy]
+summary: "A gameplay mod that introduces One Touch Puck rules to an existing hockey game. Independent commissioned work."
+sections:
+  - type: contribution
+    heading: What I did
+    body: "<p>I learned the game's modding pipeline, investigated its internal implementation with tools such as ILSpy, and applied my C++ and Java programming experience to C#. I developed the server-side gameplay logic, configurable rules, player interaction detection and administrative configuration commands.</p>"
